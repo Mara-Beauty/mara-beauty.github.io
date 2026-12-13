@@ -8,6 +8,15 @@ window.AGENDA_CONFIG = {
   duraciones: { social: 80, prueba: 90, novia: 90, novia_extra: 90 },  // minutos (cambiar también en la base de datos)
   pasoMin: 30,                        // cada cuánto se ofrecen horas de inicio
   diasAdelante: 365,                  // hasta cuántos días en el futuro se puede reservar
+  // Abono de reserva que se pide al aprobar una hora
+  abono: "$20.000",
+  datosTransferencia: [
+    "Francisca Belén Gajardo Airola",
+    "RUT: 18.719.714-7",
+    "Mercado Pago · Cuenta Vista",
+    "N° de cuenta: 1014743495",
+    "Correo: frangajardoairola@gmail.com"
+  ],
   supabaseUrl: "https://zbssvoovjcxipxsizjwl.supabase.co",
   supabaseKey: "sb_publishable_TYRz1DhmJuHXjFQJlv_Yog_JarxcqAI"  // clave pública (segura para el navegador)
 };
