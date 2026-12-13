@@ -152,7 +152,7 @@
       const serv = A.SERVICIOS[b.service].toLowerCase(), cuando = A.fechaHora(b.starts_at);
       let msg, texto;
       if (estado === "aprobada") {
-        msg = `Hola ${b.client_name}! ✨ Tu hora de ${serv} para el ${cuando} está aprobada.\n\nPara dejarla reservada, te pido un abono de ${C.abono} a esta cuenta:\n\n${C.datosTransferencia.join("\n")}\n\nCuando transfieras, envíame el comprobante por aquí. ¡Gracias!`;
+        msg = `Hola ${b.client_name}! ✨ Tu hora de ${serv} para el ${cuando} está confirmada.\n\nPara reservarla, te pido un abono de ${C.abono} a esta cuenta:\n\n${C.datosTransferencia.join("\n")}\n\nCuando transfieras, envíame el comprobante por aquí. ¡Gracias!`;
         texto = `Aprobada. Envía la confirmación a ${b.client_name}:`;
       } else if (estado === "rechazada") {
         msg = `Hola ${b.client_name}! Lamentablemente no puedo atender tu solicitud de ${serv} para el ${cuando}. Puedes elegir otra hora aquí: ${agendaUrl}`;
