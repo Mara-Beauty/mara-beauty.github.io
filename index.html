@@ -183,7 +183,7 @@
           linkNovia = new URL(`novia.html?t=${r.token}`, location.href).href;
           msg += `\nLink de mi día de novia: ${linkNovia}\n`;
         }
-        msg += `\n(Solicitud hecha desde la agenda online)`;
+        msg += `\n(Solicitud hecha desde la agenda online)\nAprobar o rechazar: ${new URL("admin.html", location.href).href}`;
         $("btn-wa").href = A.linkWa(C.whatsapp, msg);
         $("resumen-final").innerHTML = textoResumen();
         $("bloque-novia").classList.toggle("oculto", !linkNovia);
