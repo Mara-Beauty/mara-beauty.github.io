@@ -101,6 +101,7 @@
       return true;
     }
 
+    let ultimoMes = null, ultimoDia = null;
     async function pintar() {
       let busy;
       try { busy = await busyMes(st.mes); }
@@ -115,6 +116,8 @@
         onMes: (m) => { st.mes = m; pintar(); },
         onDia: (ds) => { st.dia = ds; st.hora = null; pintar(); }
       });
+      $("cal").classList.toggle("sin-anim", ultimoMes === st.mes + st.fase);
+      ultimoMes = st.mes + st.fase;
       const wrap = $("horas-wrap");
       if (!st.dia || st.dia.slice(0, 7) !== st.mes) { wrap.classList.add("oculto"); }
       else {
@@ -123,6 +126,8 @@
         const hayLibres = horas.some((h) => h.libre);
         wrap.classList.remove("oculto");
         $("dia-sel").textContent = hayLibres ? `Horas del ${A.fechaLarga(st.dia)} (las tachadas no están disponibles):` : `No quedan horas el ${A.fechaLarga(st.dia)}.`;
+        $("horas").classList.toggle("sin-anim", ultimoDia === st.dia + st.fase);
+        ultimoDia = st.dia + st.fase;
         $("horas").innerHTML = horas.map((h) => h.libre
           ? `<button type="button" class="hora${st.hora === h.m ? " sel" : ""}" data-m="${h.m}">${A.fmtMin(h.m)}</button>`
           : `<button type="button" class="hora tomada" disabled>${A.fmtMin(h.m)}</button>`).join("");

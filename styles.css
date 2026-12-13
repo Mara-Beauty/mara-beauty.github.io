@@ -77,3 +77,51 @@ textarea { min-height: 70px; resize: vertical; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ig { color: var(--rosa-osc); text-decoration: none; font-size: .9rem; }
 .hora.tomada { background: #f3ecea; color: #c2b2b0; text-decoration: line-through; cursor: default; border-color: transparent; }
+
+/* ---------- Animaciones ---------- */
+@keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes aparecerSuave { from { opacity: 0; } to { opacity: 1; } }
+@keyframes logoEntrada { from { opacity: 0; transform: scale(.92); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes brillo { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes flotar { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-6deg); } }
+
+header.top .logo-full, header.top .logo-icono { animation: logoEntrada .9s cubic-bezier(.2,.7,.2,1) both; }
+header.top p { animation: aparecer .7s ease-out .35s both; }
+header.top p + p { animation-delay: .5s; }
+
+.card { animation: aparecer .55s cubic-bezier(.2,.7,.2,1) both; }
+.servicio, .btn, .hora, .cal-day, .cal-nav, .tabs button {
+  transition: transform .18s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
+}
+.servicio:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(176, 122, 110, .14); }
+.servicio.sel { animation: pop .35s ease; }
+.btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(176, 122, 110, .22); }
+.btn:not(:disabled):active, .hora:not(:disabled):active, .cal-day:not([disabled]):active, .servicio:active { transform: scale(.96); }
+.cal-nav:not([disabled]):hover { background: #ecd9d3; }
+
+.cal-grid { animation: aparecerSuave .35s ease both; }
+.cal-day.libre:hover { background: #f7e1dc; }
+.cal-day.sel { animation: pop .3s ease; }
+
+.horas .hora { animation: aparecer .35s ease both; }
+.horas .hora:nth-child(4n+2) { animation-delay: .03s; }
+.horas .hora:nth-child(4n+3) { animation-delay: .06s; }
+.horas .hora:nth-child(4n+4) { animation-delay: .09s; }
+.hora:not(:disabled):not(.sel):hover { border-color: var(--rosa); color: var(--rosa-osc); }
+.hora.sel { animation: pop .3s ease; box-shadow: 0 4px 12px rgba(176, 122, 110, .3); }
+
+.btn.wa {
+  background: linear-gradient(100deg, #25d366 40%, #5fe592 50%, #25d366 60%);
+  background-size: 200% 100%;
+  animation: brillo 2.8s linear infinite;
+}
+#c-listo h2 { display: inline-block; }
+#c-listo h2 { animation: flotar 2.4s ease-in-out infinite; }
+.item { animation: aparecer .4s ease both; }
+
+.sin-anim .cal-grid, .sin-anim .hora:not(.sel) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
