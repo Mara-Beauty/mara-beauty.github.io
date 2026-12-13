@@ -76,3 +76,4 @@ textarea { min-height: 70px; resize: vertical; }
 .logo-icono { width: 72px; height: 72px; display: block; margin: 0 auto 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ig { color: var(--rosa-osc); text-decoration: none; font-size: .9rem; }
+.hora.tomada { background: #f3ecea; color: #c2b2b0; text-decoration: line-through; cursor: default; border-color: transparent; }

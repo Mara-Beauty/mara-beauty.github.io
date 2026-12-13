@@ -118,11 +118,15 @@
       const wrap = $("horas-wrap");
       if (!st.dia || st.dia.slice(0, 7) !== st.mes) { wrap.classList.add("oculto"); }
       else {
-        const slots = A.esDiaBoda(st.dia, busy) ? [] : A.slotsDelDia(st.dia, busy, { duracion: durActual() });
+        const boda = A.esDiaBoda(st.dia, busy);
+        const horas = A.horasDelDia(st.dia, busy, { duracion: durActual() }).map((h) => boda ? { m: h.m, libre: false } : h);
+        const hayLibres = horas.some((h) => h.libre);
         wrap.classList.remove("oculto");
-        $("dia-sel").textContent = slots.length ? `Horas disponibles el ${A.fechaLarga(st.dia)}:` : `No quedan horas el ${A.fechaLarga(st.dia)}.`;
-        $("horas").innerHTML = slots.map((m) => `<button type="button" class="hora${st.hora === m ? " sel" : ""}" data-m="${m}">${A.fmtMin(m)}</button>`).join("");
-        $("horas").querySelectorAll(".hora").forEach((b) => b.addEventListener("click", () => { st.hora = Number(b.dataset.m); pintar(); }));
+        $("dia-sel").textContent = hayLibres ? `Horas del ${A.fechaLarga(st.dia)} (las tachadas no están disponibles):` : `No quedan horas el ${A.fechaLarga(st.dia)}.`;
+        $("horas").innerHTML = horas.map((h) => h.libre
+          ? `<button type="button" class="hora${st.hora === h.m ? " sel" : ""}" data-m="${h.m}">${A.fmtMin(h.m)}</button>`
+          : `<button type="button" class="hora tomada" disabled>${A.fmtMin(h.m)}</button>`).join("");
+        $("horas").querySelectorAll(".hora:not(.tomada)").forEach((b) => b.addEventListener("click", () => { st.hora = Number(b.dataset.m); pintar(); }));
       }
       $("btn-fecha").disabled = st.hora == null;
     }

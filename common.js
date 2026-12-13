@@ -77,7 +77,8 @@
 
   // ---- Disponibilidad
   // busy: [{kind, starts_at, ends_at}] desde get_busy. allowWeddingDay: día de boda propio (novia).
-  function slotsDelDia(dateStr, busy, opts) {
+  // Todas las horas del día (sin las ya pasadas), marcando si están libres o tomadas.
+  function horasDelDia(dateStr, busy, opts) {
     opts = opts || {};
     const now = nowCL();
     const dur = opts.duracion || 90;
@@ -91,11 +92,11 @@
     for (let m = ini; m <= fin; m += C.pasoMin) {
       if (dateStr < now.date || (dateStr === now.date && m <= now.min)) continue;
       const s = dayStart + m, e = s + dur;
-      if (ranges.some(([bs, be]) => bs < e && be > s)) continue;
-      out.push(m);
+      out.push({ m, libre: !ranges.some(([bs, be]) => bs < e && be > s) });
     }
     return out;
   }
+  const slotsDelDia = (dateStr, busy, opts) => horasDelDia(dateStr, busy, opts).filter((h) => h.libre).map((h) => h.m);
   const esDiaBoda = (dateStr, busy) =>
     busy.some((b) => b.kind === "boda" && dateOf(b.starts_at) === dateStr);
 
@@ -147,5 +148,5 @@
   const SERVICIOS = { social: "Maquillaje social", prueba: "Prueba de novia", novia: "Maquillaje de novia (matrimonio)", novia_extra: "Maquillaje adicional día del matrimonio" };
 
   window.Agenda = { C, rpc, nowCL, addDays, ts, dateOf, minOf, fmtMin, toMin, fechaLarga, fechaHora,
-    slotsDelDia, esDiaBoda, cargarOcupado, renderCalendario, linkWa, telefonoWa, esc, SERVICIOS, MESES };
+    slotsDelDia, horasDelDia, esDiaBoda, cargarOcupado, renderCalendario, linkWa, telefonoWa, esc, SERVICIOS, MESES };
 })();
