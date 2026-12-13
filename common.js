@@ -80,7 +80,8 @@
   function slotsDelDia(dateStr, busy, opts) {
     opts = opts || {};
     const now = nowCL();
-    const ini = toMin(C.horaInicio), fin = toMin(C.horaFin) - C.duracionMin;
+    const dur = opts.duracion || 90;
+    const ini = toMin(C.horaInicio), fin = toMin(C.horaFin) - dur;
     const dayStart = absMin(dateStr, 0), dayEnd = dayStart + 1440;
     const ranges = busy
       .filter((b) => opts.ignorarBoda !== dateStr || b.kind !== "boda")
@@ -89,7 +90,7 @@
     const out = [];
     for (let m = ini; m <= fin; m += C.pasoMin) {
       if (dateStr < now.date || (dateStr === now.date && m <= now.min)) continue;
-      const s = dayStart + m, e = s + C.duracionMin;
+      const s = dayStart + m, e = s + dur;
       if (ranges.some(([bs, be]) => bs < e && be > s)) continue;
       out.push(m);
     }

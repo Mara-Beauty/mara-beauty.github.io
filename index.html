@@ -20,7 +20,7 @@
       <div class="paso">Paso 1</div>
       <h2>¿Qué servicio necesitas?</h2>
       <div class="servicios">
-        <button type="button" class="servicio" data-s="social"><strong>Maquillaje social</strong><span>Eventos, fiestas, sesiones de fotos · 1 h 30 min</span></button>
+        <button type="button" class="servicio" data-s="social"><strong>Maquillaje social</strong><span>Eventos, fiestas y celebraciones · 1 h 20 min</span></button>
         <button type="button" class="servicio" data-s="novia"><strong>Novia</strong><span>Prueba de maquillaje + día del matrimonio · 1 h 30 min cada uno</span></button>
       </div>
     </section>
@@ -93,6 +93,8 @@
       return cache[mes];
     }
 
+    function durActual() { return C.duraciones[st.fase === "social" ? "social" : st.fase === "prueba" ? "prueba" : "novia"]; }
+
     function diaPermitido(ds) {
       if (ds < hoy || ds > maxDia) return false;
       if (st.fase === "prueba" && st.boda && ds >= A.dateOf(st.boda)) return false;
@@ -108,7 +110,7 @@
         estadoDia: (ds) => {
           if (!diaPermitido(ds)) return "no";
           if (A.esDiaBoda(ds, busy)) return "lleno";
-          return A.slotsDelDia(ds, busy).length ? "libre" : "lleno";
+          return A.slotsDelDia(ds, busy, { duracion: durActual() }).length ? "libre" : "lleno";
         },
         onMes: (m) => { st.mes = m; pintar(); },
         onDia: (ds) => { st.dia = ds; st.hora = null; pintar(); }
@@ -116,7 +118,7 @@
       const wrap = $("horas-wrap");
       if (!st.dia || st.dia.slice(0, 7) !== st.mes) { wrap.classList.add("oculto"); }
       else {
-        const slots = A.esDiaBoda(st.dia, busy) ? [] : A.slotsDelDia(st.dia, busy);
+        const slots = A.esDiaBoda(st.dia, busy) ? [] : A.slotsDelDia(st.dia, busy, { duracion: durActual() });
         wrap.classList.remove("oculto");
         $("dia-sel").textContent = slots.length ? `Horas disponibles el ${A.fechaLarga(st.dia)}:` : `No quedan horas el ${A.fechaLarga(st.dia)}.`;
         $("horas").innerHTML = slots.map((m) => `<button type="button" class="hora${st.hora === m ? " sel" : ""}" data-m="${m}">${A.fmtMin(m)}</button>`).join("");

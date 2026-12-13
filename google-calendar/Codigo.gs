@@ -49,7 +49,7 @@ function sincronizar() {
   cambios.forEach(function (b) {
     if (b.status === 'aprobada' && !b.gcal_event_id) {
       const ini = aFecha_(b.starts_at);
-      const fin = new Date(ini.getTime() + DURACION_MIN * 60000);
+      const fin = new Date(ini.getTime() + (b.duration_min || DURACION_MIN) * 60000);
       const desc = 'Clienta: ' + b.client_name + '\nWhatsApp: ' + b.phone +
                    (b.notes ? '\nComentarios: ' + b.notes : '') + '\n\n(Creado por la agenda online)';
       const ev = cal.createEvent('💄 ' + (NOMBRES[b.service] || 'Maquillaje') + ' · ' + b.client_name, ini, fin, { description: desc });

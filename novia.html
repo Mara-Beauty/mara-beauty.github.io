@@ -86,7 +86,7 @@
 
     async function pintarHoras() {
       const busy = await A.cargarOcupado(datos.wedding_date, datos.wedding_date);
-      const slots = A.slotsDelDia(datos.wedding_date, busy, { ignorarBoda: datos.wedding_date });
+      const slots = A.slotsDelDia(datos.wedding_date, busy, { ignorarBoda: datos.wedding_date, duracion: C.duraciones.novia_extra });
       $("horas").innerHTML = slots.map((m) => `<button type="button" class="hora${hora === m ? " sel" : ""}" data-m="${m}">${A.fmtMin(m)}</button>`).join("")
         || `<p class="vacio" style="grid-column:1/-1">No quedan horas libres ese día.</p>`;
       $("horas").querySelectorAll(".hora").forEach((b) => b.addEventListener("click", () => { hora = Number(b.dataset.m); pintarHoras(); }));
