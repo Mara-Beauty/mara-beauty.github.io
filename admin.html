@@ -118,7 +118,7 @@
     function tarjeta(b, conAcciones) {
       const linkNovia = b.bride_token ? new URL(`novia.html?t=${b.bride_token}`, location.href).href : null;
       return `<div class="item">
-        <div class="t">${A.esc(A.SERVICIOS[b.service])}<span class="badge ${b.status}">${b.status}</span></div>
+        <div class="t">${A.esc(A.nombreServicio(b))}<span class="badge ${b.status}">${b.status}</span></div>
         <div>${A.fechaHora(b.starts_at)}</div>
         <div>${A.esc(b.client_name)} · <a href="${A.linkWa(b.phone, "Hola " + b.client_name + "!")}" target="_blank" rel="noopener">${A.esc(b.phone)}</a></div>
         ${b.notes ? `<div class="nota">${A.esc(b.notes)}</div>` : ""}
@@ -149,10 +149,11 @@
       try {
         await A.rpc("admin_set_status", { p_key: clave, p_id: b.id, p_status: estado });
       } catch (e) { alert(e.message); return; }
-      const serv = A.SERVICIOS[b.service].toLowerCase(), cuando = A.fechaHora(b.starts_at);
+      const serv = A.nombreServicio(b).toLowerCase(), cuando = A.fechaHora(b.starts_at);
+      const abonoTxt = A.pesos((b.persons || 1) * C.abonoPorPersona) + ((b.persons || 1) > 1 ? ` (${A.pesos(C.abonoPorPersona)} por persona)` : "");
       let msg, texto;
       if (estado === "aprobada") {
-        msg = `Hola ${b.client_name}! ✨ Tu hora de ${serv} para el ${cuando} está confirmada.\n\nPara reservarla, te pido un abono de ${C.abono} a esta cuenta:\n\n${C.datosTransferencia.join("\n")}\n\nCuando transfieras, envíame el comprobante por aquí. ¡Gracias!`;
+        msg = `Hola ${b.client_name}! ✨ Tu hora de ${serv} para el ${cuando} está confirmada.\n\nPara reservarla, te pido un abono de ${abonoTxt} a esta cuenta:\n\n${C.datosTransferencia.join("\n")}\n\nCuando transfieras, envíame el comprobante por aquí. ¡Gracias!`;
         texto = `Aprobada. Envía la confirmación a ${b.client_name}:`;
       } else if (estado === "rechazada") {
         msg = `Hola ${b.client_name}! Lamentablemente no puedo atender tu solicitud de ${serv} para el ${cuando}. Puedes elegir otra hora aquí: ${agendaUrl}`;

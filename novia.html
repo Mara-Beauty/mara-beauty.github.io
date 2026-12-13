@@ -71,7 +71,7 @@
       $("c-mis").classList.remove("oculto");
       $("lista").innerHTML = datos.bookings.map((b) => `
         <div class="item">
-          <div class="t">${A.esc(A.SERVICIOS[b.service])}<span class="badge ${b.status}">${b.status}</span></div>
+          <div class="t">${A.esc(A.nombreServicio(b))}<span class="badge ${b.status}">${b.status}</span></div>
           <div>${A.fechaHora(b.starts_at)}${b.service === "novia_extra" ? ` · ${A.esc(b.client_name)}` : ""}</div>
           ${b.service === "novia_extra" && (b.status === "pendiente" || b.status === "aprobada")
             ? `<button type="button" class="btn sec peq" data-quitar="${b.id}">Quitar esta hora</button>` : ""}

@@ -9,7 +9,9 @@ window.AGENDA_CONFIG = {
   pasoMin: 30,                        // cada cuánto se ofrecen horas de inicio
   diasAdelante: 365,                  // hasta cuántos días en el futuro se puede reservar
   // Abono de reserva que se pide al aprobar una hora
-  abono: "$20.000",
+  abonoPorPersona: 20000,
+  precios: { social: 80000, grupalPorPersona: 70000, novia: 240000, pestanas: 10000 },
+  minGrupo: 2, maxGrupo: 10,
   datosTransferencia: [
     "Francisca Belén Gajardo Airola",
     "RUT: 18.719.714-7",

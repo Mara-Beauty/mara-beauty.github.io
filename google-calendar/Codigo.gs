@@ -53,7 +53,8 @@ function sincronizar() {
       const fin = new Date(ini.getTime() + (b.duration_min || DURACION_MIN) * 60000);
       const desc = 'Clienta: ' + b.client_name + '\nWhatsApp: ' + b.phone +
                    (b.notes ? '\nComentarios: ' + b.notes : '') + '\n\n(Creado por la agenda online)';
-      const ev = cal.createEvent('💄 ' + (NOMBRES[b.service] || 'Maquillaje') + ' · ' + b.client_name, ini, fin, { description: desc });
+      const nombre = (b.persons > 1 ? 'Maquillaje social grupal (' + b.persons + ' personas)' : (NOMBRES[b.service] || 'Maquillaje'));
+      const ev = cal.createEvent('💄 ' + nombre + ' · ' + b.client_name, ini, fin, { description: desc });
       ev.setTag('agenda_id', b.id);
       rpc_('sync_mark', { p_key: CLAVE_SYNC, p_id: b.id, p_gcal: ev.getId() });
     } else if (b.gcal_event_id && b.status !== 'aprobada') {
