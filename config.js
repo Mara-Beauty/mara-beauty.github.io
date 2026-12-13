@@ -5,12 +5,12 @@ window.AGENDA_CONFIG = {
   whatsapp: "56949296783",            // número que recibe las solicitudes (sin + ni espacios)
   horaInicio: "08:00",                // primera hora en que se puede empezar
   horaFin: "21:00",                   // la cita debe terminar a esta hora o antes
-  duraciones: { social: 80, prueba: 90, novia: 90, novia_extra: 90 },  // minutos (cambiar también en la base de datos)
+  duraciones: { clase: 160, social: 80, prueba: 90, novia: 90, novia_extra: 90 },  // minutos (cambiar también en la base de datos)
   pasoMin: 30,                        // cada cuánto se ofrecen horas de inicio
   diasAdelante: 365,                  // hasta cuántos días en el futuro se puede reservar
   // Abono de reserva que se pide al aprobar una hora
   abonoPorPersona: 20000,
-  precios: { social: 80000, grupalPorPersona: 70000, novia: 240000, pestanas: 10000 },
+  precios: { clase: 150000, social: 80000, grupalPorPersona: 70000, novia: 240000, pestanas: 10000 },
   minGrupo: 2, maxGrupo: 10,
   datosTransferencia: [
     "Francisca Belén Gajardo Airola",

@@ -15,6 +15,7 @@ const DIAS_A_BLOQUEAR = 120;   // cuántos días hacia adelante se revisa Google
 const DURACION_MIN = 90;
 
 const NOMBRES = {
+  clase: 'Clase de automaquillaje',
   social: 'Maquillaje social',
   prueba: 'Prueba de novia',
   novia: 'Maquillaje de novia (matrimonio)',

@@ -150,7 +150,7 @@
     if (b.service === "social" && (b.persons || 1) > 1) return `Maquillaje social grupal (${b.persons} personas)`;
     return SERVICIOS[b.service];
   }
-  const SERVICIOS = { social: "Maquillaje social", prueba: "Prueba de novia", novia: "Maquillaje de novia (matrimonio)", novia_extra: "Maquillaje adicional día del matrimonio" };
+  const SERVICIOS = { clase: "Clase de automaquillaje", social: "Maquillaje social", prueba: "Prueba de novia", novia: "Maquillaje de novia (matrimonio)", novia_extra: "Maquillaje adicional día del matrimonio" };
 
   window.Agenda = { C, rpc, nowCL, addDays, ts, dateOf, minOf, fmtMin, toMin, fechaLarga, fechaHora,
     slotsDelDia, horasDelDia, esDiaBoda, cargarOcupado, renderCalendario, linkWa, telefonoWa, esc, SERVICIOS, MESES, pesos, nombreServicio };
