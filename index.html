@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agenda tu maquillaje</title>
-  <link rel="stylesheet" href="styles.css?v=1797202867">
+  <link rel="stylesheet" href="styles.css?v=1797203028">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono.png">
 </head>
@@ -28,7 +28,7 @@
           <p class="nota" id="grupo-total"></p>
         </div>
         <button type="button" class="servicio" data-s="clase"><strong>Clase de automaquillaje</strong><span>Aprende a maquillarte tú misma · 2 h 40 min</span><em class="precio">$150.000 · incluye asesoría de skin care, colorimetría e imagen, maquillaje y material de apoyo</em></button>
-        <button type="button" class="servicio" data-s="novia"><strong>Novia</strong><span>Prueba de maquillaje + día del matrimonio · 1 h 30 min cada uno</span><em class="precio">$240.000 · incluye prueba y día del matrimonio</em><small class="extra">Pestañas postizas incluidas, a petición</small></button>
+        <button type="button" class="servicio" data-s="novia"><strong>Novia</strong><span>Día del matrimonio · 1 h 20 min · la prueba se coordina por WhatsApp</span><em class="precio">$240.000 · incluye prueba y día del matrimonio</em><small class="extra">Pestañas postizas incluidas, a petición</small></button>
       </div>
     </section>
 
@@ -77,8 +77,8 @@
     </section>
   </main>
 
-  <script src="config.js?v=1797202867"></script>
-  <script src="common.js?v=1797202867"></script>
+  <script src="config.js?v=1797203028"></script>
+  <script src="common.js?v=1797203028"></script>
   <script>
   (function () {
     const A = window.Agenda, C = A.C;
@@ -152,7 +152,7 @@
       $("c-fecha").classList.remove("oculto"); $("c-datos").classList.add("oculto");
       $("btn-volver-boda").classList.toggle("oculto", fase !== "prueba");
       if (fase === "social") { $("fecha-paso").textContent = "Paso 2"; $("fecha-titulo").textContent = "Elige día y hora"; $("fecha-nota").textContent = ""; st.mes = hoy.slice(0, 7); }
-      if (fase === "boda") { $("fecha-paso").textContent = "Paso 2 de 3"; $("fecha-titulo").textContent = "Día y hora de tu matrimonio"; $("fecha-nota").textContent = "Ese día quedará reservado solo para ti."; st.mes = hoy.slice(0, 7); }
+      if (fase === "boda") { $("fecha-paso").textContent = "Paso 2"; $("fecha-titulo").textContent = "Día y hora de tu matrimonio"; $("fecha-nota").textContent = "Ese día quedará reservado solo para ti."; st.mes = hoy.slice(0, 7); }
       if (fase === "prueba") { $("fecha-paso").textContent = "Paso 3 de 3"; $("fecha-titulo").textContent = "Día y hora de tu prueba"; $("fecha-nota").textContent = `Elige un día antes de tu matrimonio (${A.fechaLarga(A.dateOf(st.boda))}).`; st.mes = hoy.slice(0, 7); }
       pintar();
       $("c-fecha").scrollIntoView({ behavior: "smooth" });
@@ -168,7 +168,7 @@
 
     $("btn-fecha").addEventListener("click", () => {
       const t = A.ts(st.dia, st.hora);
-      if (st.fase === "boda") { st.boda = t; mostrarFase("prueba"); return; }
+      if (st.fase === "boda") st.boda = t;
       if (st.fase === "prueba") st.prueba = t;
       if (st.fase === "social") st.social = t;
       mostrarDatos();
@@ -199,7 +199,7 @@
       if (st.servicio === "social") return `<strong>Maquillaje social individual</strong><br>${A.fechaHora(st.social)}${valor}`;
       if (st.servicio === "clase") return `<strong>Clase de automaquillaje</strong><br>${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs${valor}`;
       if (st.servicio === "grupal") return `<strong>Maquillaje social grupal · ${personas()} personas</strong><br>${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs (${personas()} × 1 h 20 min)${valor}`;
-      return `<strong>Novia</strong><br>Prueba: ${A.fechaHora(st.prueba)}<br>Matrimonio: ${A.fechaHora(st.boda)}${valor}`;
+      return `<strong>Novia</strong><br>Matrimonio: ${A.fechaHora(st.boda)}<br>Prueba: a coordinar por WhatsApp${valor}`;
     }
     function mostrarDatos() {
       $("c-fecha").classList.add("oculto"); $("c-datos").classList.remove("oculto");
@@ -214,14 +214,14 @@
       $("btn-enviar").disabled = true; $("error").textContent = "";
       try {
         const args = st.servicio === "novia"
-          ? { p_service: "novia", p_start: st.boda, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: st.prueba, p_persons: 1 }
+          ? { p_service: "novia", p_start: st.boda, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: null, p_persons: 1 }
           : { p_service: st.servicio, p_start: st.social, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: null, p_persons: personas() };
         const r = await A.rpc("solicitar_reserva", args);
         let msg = `Hola! Quiero solicitar una hora de maquillaje 💄\n\nNombre: ${nombre}\nWhatsApp: ${tel}\n`;
         if (st.servicio === "social") msg += `Servicio: Maquillaje social individual\nFecha: ${A.fechaHora(st.social)}\n`;
         else if (st.servicio === "clase") msg += `Servicio: Clase de automaquillaje\nFecha: ${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs\n`;
         else if (st.servicio === "grupal") msg += `Servicio: Maquillaje social grupal (${personas()} personas)\nFecha: ${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs\n`;
-        else msg += `Servicio: Novia\nPrueba: ${A.fechaHora(st.prueba)}\nMatrimonio: ${A.fechaHora(st.boda)}\n`;
+        else msg += `Servicio: Novia\nMatrimonio: ${A.fechaHora(st.boda)}\nPrueba: a coordinar\n`;
         msg += `Valor: ${A.pesos(valorTotal())}\n`;
         if (notas) msg += `Comentarios: ${notas}\n`;
         let linkNovia = null;

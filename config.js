@@ -5,7 +5,7 @@ window.AGENDA_CONFIG = {
   whatsapp: "56949296783",            // número que recibe las solicitudes (sin + ni espacios)
   horaInicio: "08:00",                // primera hora en que se puede empezar
   horaFin: "21:00",                   // la cita debe terminar a esta hora o antes
-  duraciones: { clase: 160, social: 80, prueba: 90, novia: 90, novia_extra: 90 },  // minutos (cambiar también en la base de datos)
+  duraciones: { clase: 160, social: 80, prueba: 80, novia: 80, novia_extra: 80 },  // minutos (cambiar también en la base de datos)
   pasoMin: 30,                        // cada cuánto se ofrecen horas de inicio
   diasAdelante: 365,                  // hasta cuántos días en el futuro se puede reservar
   // Abono de reserva que se pide al aprobar una hora
