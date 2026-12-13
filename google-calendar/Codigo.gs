@@ -42,7 +42,7 @@ function aTexto_(d) {
   return Utilities.formatDate(d, ZONA, "yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** Se ejecuta cada 10 minutos. */
+/** Se ejecuta cada 5 minutos. */
 function sincronizar() {
   const cal = CalendarApp.getDefaultCalendar();
 
@@ -84,9 +84,9 @@ function sincronizar() {
   rpc_('sync_blocks', { p_key: CLAVE_SYNC, p_from: aTexto_(desde), p_to: aTexto_(hasta), p_events: eventos });
 }
 
-/** Ejecutar UNA vez para que la sincronización corra sola cada 10 minutos. */
+/** Ejecutar UNA vez para que la sincronización corra sola cada 5 minutos. */
 function activarSincronizacion() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('sincronizar').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('sincronizar').timeBased().everyMinutes(5).create();
   sincronizar();
 }

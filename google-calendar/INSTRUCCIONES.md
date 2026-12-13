@@ -13,11 +13,11 @@ Se hace **una sola vez**, desde un computador, con la cuenta de Google de la maq
 7. Arriba, en el selector de funciones, elige **activarSincronizacion** y presiona **Ejecutar**.
 8. Google pedirá permisos: **Revisar permisos** → elige la cuenta → si aparece "Google no verificó esta app", haz clic en **Configuración avanzada** → **Ir a Agenda maquillaje (no seguro)** → **Permitir**. (Es normal: el script es tuyo y solo accede a tu calendario.)
 
-Listo. Desde ahora, cada 10 minutos:
+Listo. Desde ahora, cada 5 minutos:
 
 - Las reservas **aprobadas** aparecen en Google Calendar con 💄, el nombre y WhatsApp de la clienta.
 - Si una reserva se rechaza o cancela, su evento se borra.
 - Cualquier otro evento que ella anote en su Google Calendar **cierra esas horas** en la página de reservas (los eventos de día completo cierran el día entero).
 - Los eventos marcados como **"Disponible"** en Google Calendar (en el evento: "Mostrarme como" → Disponible) **no** cierran horas. Úsalo para cosas que se pueden mover, como el supermercado.
 
-Para revisar que funciona: en script.google.com, menú **Ejecuciones**, deberían aparecer ejecuciones de `sincronizar` cada 10 minutos.
+Para revisar que funciona: en script.google.com, menú **Ejecuciones**, deberían aparecer ejecuciones de `sincronizar` cada 5 minutos.
