@@ -8,8 +8,10 @@
 </head>
 <body>
   <header class="top">
+    <img src="logo.png" alt="" class="logo" onerror="this.remove()">
     <h1 id="nombre">Agenda tu maquillaje</h1>
-    <p>Elige tu servicio, día y hora. Te confirmamos por WhatsApp.</p>
+    <p>Agenda tu hora de maquillaje. Te confirmamos por WhatsApp.</p>
+    <p><a id="ig" class="ig" target="_blank" rel="noopener"></a></p>
   </header>
   <main>
     <section class="card" id="c-servicio">
@@ -74,6 +76,7 @@
     const $ = (id) => document.getElementById(id);
     document.title = C.nombreNegocio;
     $("nombre").textContent = C.nombreNegocio;
+    if (C.instagram) { $("ig").textContent = "@" + C.instagram; $("ig").href = "https://www.instagram.com/" + C.instagram; }
 
     const hoy = A.nowCL().date;
     const maxDia = A.addDays(hoy, C.diasAdelante);

@@ -1,6 +1,7 @@
 // Configuración general de la agenda. Edita aquí nombre, WhatsApp y horario.
 window.AGENDA_CONFIG = {
-  nombreNegocio: "Agenda de Maquillaje",
+  nombreNegocio: "Mara Beauty",
+  instagram: "marabeauty.cl",
   whatsapp: "56949296783",            // número que recibe las solicitudes (sin + ni espacios)
   horaInicio: "08:00",                // primera hora en que se puede empezar
   horaFin: "21:00",                   // la cita debe terminar a esta hora o antes

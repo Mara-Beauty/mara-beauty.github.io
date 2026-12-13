@@ -72,3 +72,5 @@ textarea { min-height: 70px; resize: vertical; }
 .fila > * { flex: 1; }
 .oculto { display: none !important; }
 .link-copiar { word-break: break-all; font-size: .85rem; background: #f6f0ee; padding: 8px; border-radius: 8px; }
+.logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 10px rgba(120,80,80,.15); margin-bottom: 8px; }
+.ig { color: var(--rosa-osc); text-decoration: none; font-size: .9rem; }
