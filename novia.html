@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mi día de novia</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Mi día de novia</h1>
+    <p id="sub"></p>
+  </header>
+  <main>
+    <div id="cargando" class="card vacio">Cargando…</div>
+    <div id="error-global" class="card error oculto"></div>
+
+    <section class="card oculto" id="c-mis">
+      <h2>Mis horas</h2>
+      <div id="lista"></div>
+    </section>
+
+    <section class="card oculto" id="c-agregar">
+      <h2>Agregar maquillaje para el día del matrimonio</h2>
+      <p class="nota">Para tu mamá, damas de honor u otras personas. Cada maquillaje dura 1 h 30 min.</p>
+      <label for="f-quien">¿Para quién es?</label>
+      <input id="f-quien" maxlength="120" placeholder="Ej: Mamá de la novia">
+      <label for="f-notas">Comentarios (opcional)</label>
+      <input id="f-notas" maxlength="500">
+      <p class="nota" style="margin-top:14px">Elige la hora:</p>
+      <div class="horas" id="horas"></div>
+      <button type="button" class="btn" id="btn-agregar" disabled>Agregar hora</button>
+      <div class="error" id="error"></div>
+    </section>
+
+    <section class="card oculto" id="c-aviso">
+      <p id="aviso-texto"></p>
+      <a class="btn wa" id="btn-wa" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    const A = window.Agenda, C = A.C;
+    const $ = (id) => document.getElementById(id);
+    const token = new URLSearchParams(location.search).get("t");
+    let datos = null, hora = null;
+
+    function error(msg) { $("cargando").classList.add("oculto"); $("error-global").textContent = msg; $("error-global").classList.remove("oculto"); }
+
+    function avisar(texto, msgWa) {
+      $("aviso-texto").textContent = texto;
+      $("btn-wa").href = A.linkWa(C.whatsapp, msgWa);
+      $("c-aviso").classList.remove("oculto");
+      $("c-aviso").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function cargar() {
+      if (!token) return error("Este link no es válido. Pídelo de nuevo por WhatsApp.");
+      try { datos = await A.rpc("bride_get", { p_token: token }); }
+      catch (e) { return error("No pudimos cargar tu reserva. Revisa tu conexión y recarga."); }
+      if (!datos) return error("Este link no es válido. Pídelo de nuevo por WhatsApp.");
+      $("cargando").classList.add("oculto");
+      $("sub").textContent = `${datos.name} · Matrimonio el ${A.fechaLarga(datos.wedding_date)}`;
+      $("c-mis").classList.remove("oculto");
+      $("lista").innerHTML = datos.bookings.map((b) => `
+        <div class="item">
+          <div class="t">${A.esc(A.SERVICIOS[b.service])}<span class="badge ${b.status}">${b.status}</span></div>
+          <div>${A.fechaHora(b.starts_at)}${b.service === "novia_extra" ? ` · ${A.esc(b.client_name)}` : ""}</div>
+          ${b.service === "novia_extra" && (b.status === "pendiente" || b.status === "aprobada")
+            ? `<button type="button" class="btn sec peq" data-quitar="${b.id}">Quitar esta hora</button>` : ""}
+        </div>`).join("") || `<p class="vacio">Sin horas.</p>`;
+      $("lista").querySelectorAll("[data-quitar]").forEach((btn) => btn.addEventListener("click", () => quitar(btn.dataset.quitar)));
+
+      const activa = datos.bookings.some((b) => b.service === "novia" && (b.status === "pendiente" || b.status === "aprobada"));
+      const hoy = A.nowCL().date;
+      $("c-agregar").classList.toggle("oculto", !activa || datos.wedding_date < hoy);
+      if (activa) await pintarHoras();
+    }
+
+    async function pintarHoras() {
+      const busy = await A.cargarOcupado(datos.wedding_date, datos.wedding_date);
+      const slots = A.slotsDelDia(datos.wedding_date, busy, { ignorarBoda: datos.wedding_date });
+      $("horas").innerHTML = slots.map((m) => `<button type="button" class="hora${hora === m ? " sel" : ""}" data-m="${m}">${A.fmtMin(m)}</button>`).join("")
+        || `<p class="vacio" style="grid-column:1/-1">No quedan horas libres ese día.</p>`;
+      $("horas").querySelectorAll(".hora").forEach((b) => b.addEventListener("click", () => { hora = Number(b.dataset.m); pintarHoras(); }));
+      $("btn-agregar").disabled = hora == null;
+    }
+
+    $("btn-agregar").addEventListener("click", async () => {
+      const quien = $("f-quien").value.trim();
+      if (!quien) { $("error").textContent = "Escribe para quién es el maquillaje."; return; }
+      $("btn-agregar").disabled = true; $("error").textContent = "";
+      const t = A.ts(datos.wedding_date, hora);
+      try {
+        await A.rpc("bride_add", { p_token: token, p_start: t, p_name: quien, p_notes: $("f-notas").value.trim() || null });
+        const msg = `Hola! Soy ${datos.name} (novia del ${A.fechaLarga(datos.wedding_date)}). Quiero agregar un maquillaje para mi día:\n\nPara: ${quien}\nHora: ${A.fmtMin(hora)} hrs\n\nLink de mi día: ${location.href}`;
+        hora = null; $("f-quien").value = ""; $("f-notas").value = "";
+        await cargar();
+        avisar("Hora agregada como pendiente. Avísale a la maquilladora para que la confirme:", msg);
+      } catch (e) { $("error").textContent = e.message; hora = null; await pintarHoras(); }
+    });
+
+    async function quitar(id) {
+      const b = datos.bookings.find((x) => x.id === id);
+      if (!b) return;
+      try {
+        await A.rpc("bride_remove", { p_token: token, p_id: id });
+        const msg = `Hola! Soy ${datos.name} (novia del ${A.fechaLarga(datos.wedding_date)}). Quité esta hora de mi día:\n\n${b.client_name} · ${A.fmtMin(A.minOf(b.starts_at))} hrs\n\nLink de mi día: ${location.href}`;
+        await cargar();
+        avisar("Hora quitada. Avísale a la maquilladora:", msg);
+      } catch (e) { $("error").textContent = e.message; }
+    }
+
+    cargar();
+  })();
+  </script>
+</body>
+</html>

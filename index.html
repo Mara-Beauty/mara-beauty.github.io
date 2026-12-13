@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda tu maquillaje</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="nombre">Agenda tu maquillaje</h1>
+    <p>Elige tu servicio, día y hora. Te confirmamos por WhatsApp.</p>
+  </header>
+  <main>
+    <section class="card" id="c-servicio">
+      <div class="paso">Paso 1</div>
+      <h2>¿Qué servicio necesitas?</h2>
+      <div class="servicios">
+        <button type="button" class="servicio" data-s="social"><strong>Maquillaje social</strong><span>Eventos, fiestas, sesiones de fotos · 1 h 30 min</span></button>
+        <button type="button" class="servicio" data-s="novia"><strong>Novia</strong><span>Prueba de maquillaje + día del matrimonio · 1 h 30 min cada uno</span></button>
+      </div>
+    </section>
+
+    <section class="card oculto" id="c-fecha">
+      <div class="paso" id="fecha-paso">Paso 2</div>
+      <h2 id="fecha-titulo">Elige día y hora</h2>
+      <p class="nota" id="fecha-nota"></p>
+      <div id="cal"></div>
+      <div class="leyenda"><span><i style="background:#fdf1ef"></i>Con horas libres</span><span><i style="background:#e9e2e1"></i>Sin horas</span></div>
+      <div id="horas-wrap" class="oculto">
+        <p class="nota" id="dia-sel" style="margin-top:14px"></p>
+        <div class="horas" id="horas"></div>
+      </div>
+      <button type="button" class="btn" id="btn-fecha" disabled>Continuar</button>
+      <button type="button" class="btn sec oculto" id="btn-volver-boda">Cambiar fecha del matrimonio</button>
+    </section>
+
+    <section class="card oculto" id="c-datos">
+      <div class="paso">Último paso</div>
+      <h2>Tus datos</h2>
+      <div class="resumen" id="resumen"></div>
+      <form id="form">
+        <label for="f-nombre">Nombre y apellido</label>
+        <input id="f-nombre" required maxlength="120" autocomplete="name">
+        <label for="f-tel">WhatsApp</label>
+        <input id="f-tel" required inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+        <label for="f-notas">Comentarios (opcional)</label>
+        <textarea id="f-notas" maxlength="500" placeholder="Tipo de evento, dirección si es a domicilio, etc."></textarea>
+        <button class="btn" id="btn-enviar">Solicitar hora</button>
+        <button type="button" class="btn sec" id="btn-cambiar">Cambiar fecha</button>
+        <div class="error" id="error"></div>
+      </form>
+    </section>
+
+    <section class="card oculto" id="c-listo">
+      <h2>¡Casi listo! 💄</h2>
+      <p>Tu hora quedó <strong>reservada como pendiente</strong>. Para terminar, envía la solicitud por WhatsApp con el botón de abajo (el mensaje ya está escrito).</p>
+      <div class="resumen" id="resumen-final"></div>
+      <a class="btn wa" id="btn-wa" target="_blank" rel="noopener">Enviar solicitud por WhatsApp</a>
+      <div id="bloque-novia" class="oculto">
+        <p style="margin-top:18px"><strong>Guarda este link.</strong> Con él puedes ver tus horas y agregar o quitar maquillajes para tu día del matrimonio (mamá, damas de honor, etc.):</p>
+        <div class="link-copiar" id="link-novia"></div>
+        <button type="button" class="btn sec" id="btn-copiar">Copiar link</button>
+      </div>
+      <p class="nota" style="margin-top:14px">Recibirás la confirmación por WhatsApp.</p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    const A = window.Agenda, C = A.C;
+    const $ = (id) => document.getElementById(id);
+    document.title = C.nombreNegocio;
+    $("nombre").textContent = C.nombreNegocio;
+
+    const hoy = A.nowCL().date;
+    const maxDia = A.addDays(hoy, C.diasAdelante);
+    const cache = {};
+    const st = { servicio: null, fase: null, mes: hoy.slice(0, 7), dia: null, hora: null, boda: null, prueba: null };
+
+    async function busyMes(mes) {
+      if (!cache[mes]) {
+        const fin = A.addDays(A.addDays(mes + "-01", 32).slice(0, 7) + "-01", -1);
+        cache[mes] = await A.cargarOcupado(mes + "-01", fin);
+      }
+      return cache[mes];
+    }
+
+    function diaPermitido(ds) {
+      if (ds < hoy || ds > maxDia) return false;
+      if (st.fase === "prueba" && st.boda && ds >= A.dateOf(st.boda)) return false;
+      return true;
+    }
+
+    async function pintar() {
+      let busy;
+      try { busy = await busyMes(st.mes); }
+      catch (e) { $("cal").innerHTML = `<p class="error">No pudimos cargar la agenda. Revisa tu conexión y recarga la página.</p>`; return; }
+      A.renderCalendario({
+        cont: $("cal"), mes: st.mes, seleccionado: st.dia, min: hoy, max: maxDia,
+        estadoDia: (ds) => {
+          if (!diaPermitido(ds)) return "no";
+          if (A.esDiaBoda(ds, busy)) return "lleno";
+          return A.slotsDelDia(ds, busy).length ? "libre" : "lleno";
+        },
+        onMes: (m) => { st.mes = m; pintar(); },
+        onDia: (ds) => { st.dia = ds; st.hora = null; pintar(); }
+      });
+      const wrap = $("horas-wrap");
+      if (!st.dia || st.dia.slice(0, 7) !== st.mes) { wrap.classList.add("oculto"); }
+      else {
+        const slots = A.esDiaBoda(st.dia, busy) ? [] : A.slotsDelDia(st.dia, busy);
+        wrap.classList.remove("oculto");
+        $("dia-sel").textContent = slots.length ? `Horas disponibles el ${A.fechaLarga(st.dia)}:` : `No quedan horas el ${A.fechaLarga(st.dia)}.`;
+        $("horas").innerHTML = slots.map((m) => `<button type="button" class="hora${st.hora === m ? " sel" : ""}" data-m="${m}">${A.fmtMin(m)}</button>`).join("");
+        $("horas").querySelectorAll(".hora").forEach((b) => b.addEventListener("click", () => { st.hora = Number(b.dataset.m); pintar(); }));
+      }
+      $("btn-fecha").disabled = st.hora == null;
+    }
+
+    function mostrarFase(fase) {
+      st.fase = fase; st.dia = null; st.hora = null;
+      $("c-fecha").classList.remove("oculto"); $("c-datos").classList.add("oculto");
+      $("btn-volver-boda").classList.toggle("oculto", fase !== "prueba");
+      if (fase === "social") { $("fecha-paso").textContent = "Paso 2"; $("fecha-titulo").textContent = "Elige día y hora"; $("fecha-nota").textContent = ""; st.mes = hoy.slice(0, 7); }
+      if (fase === "boda") { $("fecha-paso").textContent = "Paso 2 de 3"; $("fecha-titulo").textContent = "Día y hora de tu matrimonio"; $("fecha-nota").textContent = "Ese día quedará reservado solo para ti."; st.mes = hoy.slice(0, 7); }
+      if (fase === "prueba") { $("fecha-paso").textContent = "Paso 3 de 3"; $("fecha-titulo").textContent = "Día y hora de tu prueba"; $("fecha-nota").textContent = `Elige un día antes de tu matrimonio (${A.fechaLarga(A.dateOf(st.boda))}).`; st.mes = hoy.slice(0, 7); }
+      pintar();
+      $("c-fecha").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".servicio").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".servicio").forEach((x) => x.classList.toggle("sel", x === b));
+      st.servicio = b.dataset.s; st.boda = null; st.prueba = null;
+      mostrarFase(st.servicio === "social" ? "social" : "boda");
+    }));
+
+    $("btn-fecha").addEventListener("click", () => {
+      const t = A.ts(st.dia, st.hora);
+      if (st.fase === "boda") { st.boda = t; mostrarFase("prueba"); return; }
+      if (st.fase === "prueba") st.prueba = t;
+      if (st.fase === "social") st.social = t;
+      mostrarDatos();
+    });
+    $("btn-volver-boda").addEventListener("click", () => mostrarFase("boda"));
+    $("btn-cambiar").addEventListener("click", () => mostrarFase(st.servicio === "social" ? "social" : "boda"));
+
+    function textoResumen() {
+      if (st.servicio === "social") return `<strong>${A.SERVICIOS.social}</strong><br>${A.fechaHora(st.social)}`;
+      return `<strong>Novia</strong><br>Prueba: ${A.fechaHora(st.prueba)}<br>Matrimonio: ${A.fechaHora(st.boda)}`;
+    }
+    function mostrarDatos() {
+      $("c-fecha").classList.add("oculto"); $("c-datos").classList.remove("oculto");
+      $("resumen").innerHTML = textoResumen(); $("error").textContent = "";
+      $("c-datos").scrollIntoView({ behavior: "smooth" });
+    }
+
+    $("form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const nombre = $("f-nombre").value.trim(), tel = $("f-tel").value.trim(), notas = $("f-notas").value.trim();
+      if (A.telefonoWa(tel).length < 10) { $("error").textContent = "Escribe tu número de WhatsApp completo, por ejemplo +56 9 1234 5678."; return; }
+      $("btn-enviar").disabled = true; $("error").textContent = "";
+      try {
+        const args = st.servicio === "social"
+          ? { p_service: "social", p_start: st.social, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: null }
+          : { p_service: "novia", p_start: st.boda, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: st.prueba };
+        const r = await A.rpc("request_booking", args);
+        let msg = `Hola! Quiero solicitar una hora de maquillaje 💄\n\nNombre: ${nombre}\nWhatsApp: ${tel}\n`;
+        if (st.servicio === "social") msg += `Servicio: Maquillaje social\nFecha: ${A.fechaHora(st.social)}\n`;
+        else msg += `Servicio: Novia\nPrueba: ${A.fechaHora(st.prueba)}\nMatrimonio: ${A.fechaHora(st.boda)}\n`;
+        if (notas) msg += `Comentarios: ${notas}\n`;
+        let linkNovia = null;
+        if (r.token) {
+          linkNovia = new URL(`novia.html?t=${r.token}`, location.href).href;
+          msg += `\nLink de mi día de novia: ${linkNovia}\n`;
+        }
+        msg += `\n(Solicitud hecha desde la agenda online)`;
+        $("btn-wa").href = A.linkWa(C.whatsapp, msg);
+        $("resumen-final").innerHTML = textoResumen();
+        $("bloque-novia").classList.toggle("oculto", !linkNovia);
+        if (linkNovia) $("link-novia").textContent = linkNovia;
+        ["c-servicio", "c-datos", "c-fecha"].forEach((id) => $(id).classList.add("oculto"));
+        $("c-listo").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {
+        $("error").textContent = e.message;
+        Object.keys(cache).forEach((k) => delete cache[k]);
+      } finally { $("btn-enviar").disabled = false; }
+    });
+
+    $("btn-copiar").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("link-novia").textContent); $("btn-copiar").textContent = "¡Copiado!"; } catch (e) {}
+    });
+  })();
+  </script>
+</body>
+</html>

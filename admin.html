@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de agenda</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Panel de agenda</h1>
+  </header>
+  <main>
+    <section class="card oculto" id="c-login">
+      <h2>Entrar</h2>
+      <label for="f-clave">Clave</label>
+      <input id="f-clave" type="password" autocomplete="current-password">
+      <button type="button" class="btn" id="btn-entrar">Entrar</button>
+      <div class="error" id="login-error"></div>
+    </section>
+
+    <div id="app" class="oculto">
+      <section class="card oculto" id="c-aviso">
+        <p id="aviso-texto"></p>
+        <a class="btn wa" id="btn-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button type="button" class="btn sec" id="btn-cerrar-aviso">Listo</button>
+      </section>
+      <div class="tabs">
+        <button type="button" data-tab="sol" class="on">Solicitudes <span id="n-pend"></span></button>
+        <button type="button" data-tab="agenda">Calendario</button>
+      </div>
+
+      <section class="card" id="t-sol">
+        <h2>Solicitudes pendientes</h2>
+        <div id="pendientes"></div>
+      </section>
+
+      <section class="card oculto" id="t-agenda">
+        <div id="cal"></div>
+        <div class="leyenda">
+          <span><i style="background:var(--amarillo);border-radius:50%"></i>Pendiente</span>
+          <span><i style="background:#f6e7c9"></i>Matrimonio</span>
+          <span><i style="background:#e9e2e1"></i>Bloqueado</span>
+        </div>
+        <div id="dia" class="oculto" style="margin-top:16px">
+          <h2 id="dia-titulo"></h2>
+          <div id="dia-reservas"></div>
+          <div id="dia-bloqueos"></div>
+          <div class="card" style="margin:14px 0 0;background:#fdf9f8">
+            <strong>Cerrar horario</strong>
+            <label for="f-motivo">Motivo (solo lo ves tú)</label>
+            <input id="f-motivo" placeholder="Ej: viaje, otro evento">
+            <button type="button" class="btn" id="btn-bloq-dia">Cerrar todo el día</button>
+            <div class="fila" style="margin-top:12px">
+              <div><label for="f-desde">Desde</label><select id="f-desde"></select></div>
+              <div><label for="f-hasta">Hasta</label><select id="f-hasta"></select></div>
+            </div>
+            <button type="button" class="btn sec" id="btn-bloq-horas">Cerrar esas horas</button>
+          </div>
+        </div>
+      </section>
+
+
+      <button type="button" class="btn sec" id="btn-salir" style="margin-top:30px">Cerrar sesión</button>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    const A = window.Agenda, C = A.C;
+    const $ = (id) => document.getElementById(id);
+    const agendaUrl = new URL("./", location.href).href;
+    let clave = localStorage.getItem("agenda_clave");
+    const hoy = A.nowCL().date;
+    const st = { mes: hoy.slice(0, 7), dia: null, data: null };
+
+    // Opciones de horas para bloquear
+    const opts = [];
+    for (let m = A.toMin("07:00"); m <= A.toMin("23:00"); m += 30) opts.push(`<option value="${m}">${A.fmtMin(m)}</option>`);
+    $("f-desde").innerHTML = opts.join(""); $("f-hasta").innerHTML = opts.join("");
+    $("f-desde").value = String(A.toMin(C.horaInicio)); $("f-hasta").value = String(A.toMin(C.horaFin));
+
+    async function entrar(k) {
+      try {
+        const ok = await A.rpc("admin_login", { p_key: k });
+        if (!ok) throw new Error("Clave incorrecta.");
+        clave = k; localStorage.setItem("agenda_clave", k);
+        $("c-login").classList.add("oculto"); $("app").classList.remove("oculto");
+        await recargar();
+      } catch (e) {
+        localStorage.removeItem("agenda_clave");
+        $("c-login").classList.remove("oculto"); $("login-error").textContent = e.message;
+      }
+    }
+    $("btn-entrar").addEventListener("click", () => entrar($("f-clave").value.trim()));
+    $("f-clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar($("f-clave").value.trim()); });
+    $("btn-salir").addEventListener("click", () => { localStorage.removeItem("agenda_clave"); location.reload(); });
+
+    document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+      $("t-sol").classList.toggle("oculto", b.dataset.tab !== "sol");
+      $("t-agenda").classList.toggle("oculto", b.dataset.tab !== "agenda");
+    }));
+
+    function finMes(mes) { return A.addDays(A.addDays(mes + "-01", 32).slice(0, 7) + "-01", -1); }
+
+    async function recargar() {
+      st.data = await A.rpc("admin_list", { p_key: clave, p_from: st.mes + "-01", p_to: finMes(st.mes) });
+      pintarPendientes(); pintarCal(); pintarDia();
+    }
+
+    function tarjeta(b, conAcciones) {
+      const linkNovia = b.bride_token ? new URL(`novia.html?t=${b.bride_token}`, location.href).href : null;
+      return `<div class="item">
+        <div class="t">${A.esc(A.SERVICIOS[b.service])}<span class="badge ${b.status}">${b.status}</span></div>
+        <div>${A.fechaHora(b.starts_at)}</div>
+        <div>${A.esc(b.client_name)} · <a href="${A.linkWa(b.phone, "Hola " + b.client_name + "!")}" target="_blank" rel="noopener">${A.esc(b.phone)}</a></div>
+        ${b.notes ? `<div class="nota">${A.esc(b.notes)}</div>` : ""}
+        ${linkNovia ? `<div class="nota"><a href="${linkNovia}" target="_blank" rel="noopener">Ver día de la novia</a></div>` : ""}
+        ${conAcciones && b.status === "pendiente" ? `
+          <button type="button" class="btn verde peq" data-acc="aprobada" data-id="${b.id}">Aprobar</button>
+          <button type="button" class="btn rojo peq" data-acc="rechazada" data-id="${b.id}">Rechazar</button>` : ""}
+        ${conAcciones && b.status === "aprobada" ? `
+          <button type="button" class="btn sec peq" data-acc="cancelada" data-id="${b.id}">Cancelar hora</button>` : ""}
+      </div>`;
+    }
+    function enlazarAcciones(cont, lista) {
+      cont.querySelectorAll("[data-acc]").forEach((btn) => btn.addEventListener("click", () => {
+        const b = lista.find((x) => x.id === btn.dataset.id);
+        cambiarEstado(b, btn.dataset.acc);
+      }));
+    }
+
+    function pintarPendientes() {
+      const p = st.data.pending;
+      $("n-pend").textContent = p.length ? `(${p.length})` : "";
+      $("pendientes").innerHTML = p.map((b) => tarjeta(b, true)).join("") || `<p class="vacio">No hay solicitudes pendientes 🎉</p>`;
+      enlazarAcciones($("pendientes"), p);
+    }
+
+    async function cambiarEstado(b, estado) {
+      if (estado === "cancelada" && !confirm(`¿Cancelar la hora de ${b.client_name}?`)) return;
+      try {
+        await A.rpc("admin_set_status", { p_key: clave, p_id: b.id, p_status: estado });
+      } catch (e) { alert(e.message); return; }
+      const serv = A.SERVICIOS[b.service].toLowerCase(), cuando = A.fechaHora(b.starts_at);
+      let msg, texto;
+      if (estado === "aprobada") {
+        msg = `Hola ${b.client_name}! ✨ Tu hora de ${serv} para el ${cuando} está confirmada. Cualquier cambio me avisas por aquí. ¡Nos vemos!`;
+        texto = `Aprobada. Envía la confirmación a ${b.client_name}:`;
+      } else if (estado === "rechazada") {
+        msg = `Hola ${b.client_name}! Lamentablemente no puedo atender tu solicitud de ${serv} para el ${cuando}. Puedes elegir otra hora aquí: ${agendaUrl}`;
+        texto = `Rechazada. Avísale a ${b.client_name}:`;
+      } else {
+        msg = `Hola ${b.client_name}! Te escribo porque tuve que cancelar tu hora de ${serv} del ${cuando}. Puedes elegir otra hora aquí: ${agendaUrl}`;
+        texto = `Cancelada. Avísale a ${b.client_name}:`;
+      }
+      $("aviso-texto").textContent = texto;
+      $("btn-wa").href = A.linkWa(b.phone, msg);
+      $("c-aviso").classList.remove("oculto");
+      await recargar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    $("btn-cerrar-aviso").addEventListener("click", () => $("c-aviso").classList.add("oculto"));
+
+    function delDia(ds) {
+      const activas = st.data.bookings.filter((b) => A.dateOf(b.starts_at) === ds && (b.status === "pendiente" || b.status === "aprobada"));
+      const dayStart = ds + "T00:00:00", dayEnd = A.addDays(ds, 1) + "T00:00:00";
+      const bloq = st.data.blocks.filter((k) => k.ends_at.replace(" ", "T") > dayStart && k.starts_at.replace(" ", "T") < dayEnd);
+      return { activas, bloq };
+    }
+
+    function pintarCal() {
+      A.renderCalendario({
+        cont: $("cal"), mes: st.mes, seleccionado: st.dia,
+        estadoDia: (ds) => {
+          const { activas, bloq } = delDia(ds);
+          let c = "";
+          if (activas.some((b) => b.service === "novia")) c = "boda";
+          else if (bloq.some((k) => k.starts_at.replace(" ", "T") <= ds + "T00:00:00" && k.ends_at.replace(" ", "T") >= A.addDays(ds, 1) + "T00:00:00")) c = "bloq";
+          else if (activas.length || bloq.length) c = "libre";
+          if (activas.some((b) => b.status === "pendiente")) c += " pend";
+          return c;
+        },
+        onMes: async (m) => { st.mes = m; st.dia = null; await recargar(); },
+        onDia: (ds) => { st.dia = ds; pintarCal(); pintarDia(); }
+      });
+    }
+
+    function pintarDia() {
+      if (!st.dia) { $("dia").classList.add("oculto"); return; }
+      $("dia").classList.remove("oculto");
+      $("dia-titulo").textContent = A.fechaLarga(st.dia);
+      const { activas, bloq } = delDia(st.dia);
+      $("dia-reservas").innerHTML = activas.map((b) => tarjeta(b, true)).join("") || `<p class="vacio">Sin reservas este día.</p>`;
+      enlazarAcciones($("dia-reservas"), activas);
+      $("dia-bloqueos").innerHTML = bloq.map((k) => `<div class="item">
+          <div class="t">Cerrado${k.source === "google" ? " (desde Google Calendar)" : ""}</div>
+          <div>${A.fechaHora(k.starts_at)} → ${A.fechaHora(k.ends_at)}</div>
+          ${k.reason && k.source === "manual" ? `<div class="nota">${A.esc(k.reason)}</div>` : ""}
+          ${k.source === "manual" ? `<button type="button" class="btn sec peq" data-abrir="${k.id}">Abrir de nuevo</button>` : `<div class="nota">Para abrirlo, borra o mueve el evento en Google Calendar.</div>`}
+        </div>`).join("");
+      $("dia-bloqueos").querySelectorAll("[data-abrir]").forEach((btn) => btn.addEventListener("click", async () => {
+        try { await A.rpc("admin_unblock", { p_key: clave, p_id: btn.dataset.abrir }); await recargar(); } catch (e) { alert(e.message); }
+      }));
+    }
+
+    async function bloquear(desdeTs, hastaTs) {
+      try {
+        await A.rpc("admin_block", { p_key: clave, p_start: desdeTs, p_end: hastaTs, p_reason: $("f-motivo").value.trim() || null });
+        $("f-motivo").value = "";
+        await recargar();
+      } catch (e) { alert(e.message); }
+    }
+    $("btn-bloq-dia").addEventListener("click", () => bloquear(st.dia + "T00:00:00", A.addDays(st.dia, 1) + "T00:00:00"));
+    $("btn-bloq-horas").addEventListener("click", () => {
+      const d = Number($("f-desde").value), h = Number($("f-hasta").value);
+      if (h <= d) { alert("La hora 'hasta' debe ser después de 'desde'."); return; }
+      bloquear(A.ts(st.dia, d), A.ts(st.dia, h));
+    });
+
+    if (clave) entrar(clave); else $("c-login").classList.remove("oculto");
+  })();
+  </script>
+</body>
+</html>
