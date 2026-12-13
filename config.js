@@ -6,7 +6,7 @@ window.AGENDA_CONFIG = {
   horaInicio: "08:00",                // primera hora en que se puede empezar
   horaFin: "21:00",                   // la cita debe terminar a esta hora o antes
   duraciones: { clase: 160, social: 80, prueba: 80, novia: 80, novia_extra: 80 },  // minutos (cambiar también en la base de datos)
-  pasoMin: 30,                        // cada cuánto se ofrecen horas de inicio
+  pasoMin: 80,                        // cada cuánto se ofrecen horas de inicio (desde horaInicio)
   diasAdelante: 365,                  // hasta cuántos días en el futuro se puede reservar
   // Abono de reserva que se pide al aprobar una hora
   abonoPorPersona: 20000,
