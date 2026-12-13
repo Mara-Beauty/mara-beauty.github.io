@@ -2,7 +2,8 @@
  * Sincronización entre la agenda online y Google Calendar.
  * - Reservas APROBADAS -> se crean como eventos en Google Calendar.
  * - Reservas rechazadas/canceladas -> se borra su evento.
- * - Eventos propios de Google Calendar -> bloquean esas horas en la agenda online.
+ * - Eventos propios de Google Calendar -> bloquean esas horas en la agenda online,
+ *   salvo los marcados como "Disponible" (ej: supermercado, cosas que se pueden mover).
  *
  * Instalación: ver INSTRUCCIONES.md en esta misma carpeta.
  */
@@ -69,6 +70,9 @@ function sincronizar() {
     .filter(function (ev) { return !ev.getTag('agenda_id'); })            // no bloquear nuestras propias reservas
     .filter(function (ev) {                                                // ignorar eventos que ella rechazó
       try { return ev.getMyStatus() !== CalendarApp.GuestStatus.NO; } catch (e) { return true; }
+    })
+    .filter(function (ev) {                                                // eventos marcados como "Disponible" no bloquean
+      try { return ev.getTransparency() !== CalendarApp.EventTransparency.TRANSPARENT; } catch (e) { return true; }
     })
     .map(function (ev) {
       const ini = ev.isAllDayEvent() ? ev.getAllDayStartDate() : ev.getStartTime();
