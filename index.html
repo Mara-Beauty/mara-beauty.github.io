@@ -237,7 +237,7 @@
           ? { p_service: "novia", p_start: st.boda, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: null, p_persons: 1 }
           : { p_service: st.servicio, p_start: st.social, p_name: nombre, p_phone: tel, p_notes: notas || null, p_prueba_start: null, p_persons: personas() };
         const r = await A.rpc("solicitar_reserva", args);
-        let msg = `Hola! Quiero solicitar una hora de maquillaje 💄\n\nNombre: ${nombre}\nWhatsApp: ${tel}\n`;
+        let msg = `Hola! Quiero solicitar una hora de maquillaje.\n\nNombre: ${nombre}\nWhatsApp: ${tel}\n`;
         if (st.servicio === "social") msg += `Servicio: Maquillaje social individual\nFecha: ${A.fechaHora(st.social)}\n`;
         else if (st.servicio === "clase") msg += `Servicio: Clase de automaquillaje\nFecha: ${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs\n`;
         else if (st.servicio === "grupal") msg += `Servicio: Maquillaje social grupal (${personas()} personas)\nFecha: ${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs\n`;
@@ -250,7 +250,7 @@
           linkNovia = new URL(`novia.html?t=${r.token}`, location.href).href;
           msg += `\nLink de mi día de novia: ${linkNovia}\n`;
         }
-        msg += `\n(Solicitud hecha desde la agenda online)\nAprobar o rechazar: ${new URL("admin.html", location.href).href}`;
+        msg += `\n(Solicitud hecha desde la agenda online)`;
         $("btn-wa").href = A.linkWa(C.whatsapp, msg);
         $("resumen-final").innerHTML = textoResumen();
         $("bloque-novia").classList.toggle("oculto", !linkNovia);
