@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agenda tu maquillaje</title>
-  <link rel="stylesheet" href="styles.css?v=1797216279">
+  <link rel="stylesheet" href="styles.css?v=1797216561">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono.png">
 </head>
@@ -55,8 +55,10 @@
         <input id="f-nombre" required maxlength="120" autocomplete="name">
         <label for="f-tel">WhatsApp</label>
         <input id="f-tel" required inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+        <label for="f-ubicacion">Ubicación donde se realizará el servicio</label>
+        <input id="f-ubicacion" required maxlength="200" placeholder="Dirección y comuna" autocomplete="street-address">
         <label for="f-notas">Comentarios (opcional)</label>
-        <textarea id="f-notas" maxlength="500" placeholder="Tipo de evento, dirección si es a domicilio, etc."></textarea>
+        <textarea id="f-notas" maxlength="280" placeholder="Tipo de evento, indicaciones, etc."></textarea>
         <button class="btn" id="btn-enviar">Solicitar hora</button>
         <button type="button" class="btn sec" id="btn-cambiar">Cambiar fecha</button>
         <div class="error" id="error"></div>
@@ -77,9 +79,9 @@
     </section>
   </main>
 
-  <script src="config.js?v=1797216279"></script>
-  <script src="common.js?v=1797216279"></script>
-  <script src="fondo.js?v=1797216279"></script>
+  <script src="config.js?v=1797216561"></script>
+  <script src="common.js?v=1797216561"></script>
+  <script src="fondo.js?v=1797216561"></script>
   <script>
   (function () {
     const A = window.Agenda, C = A.C;
@@ -210,7 +212,9 @@
 
     $("form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const nombre = $("f-nombre").value.trim(), tel = $("f-tel").value.trim(), notas = $("f-notas").value.trim();
+      const nombre = $("f-nombre").value.trim(), tel = $("f-tel").value.trim(), comentario = $("f-notas").value.trim(), ubicacion = $("f-ubicacion").value.trim();
+      if (!ubicacion) { $("error").textContent = "Escribe la ubicación donde se realizará el servicio."; return; }
+      const notas = `📍 ${ubicacion}` + (comentario ? `\n${comentario}` : "");
       if (A.telefonoWa(tel).length < 10) { $("error").textContent = "Escribe tu número de WhatsApp completo, por ejemplo +56 9 1234 5678."; return; }
       $("btn-enviar").disabled = true; $("error").textContent = "";
       try {
@@ -224,7 +228,8 @@
         else if (st.servicio === "grupal") msg += `Servicio: Maquillaje social grupal (${personas()} personas)\nFecha: ${A.fechaLarga(st.dia)}, de ${A.fmtMin(st.hora)} a ${A.fmtMin(st.hora + durActual())} hrs\n`;
         else msg += `Servicio: Novia\nMatrimonio: ${A.fechaHora(st.boda)}\nPrueba: a coordinar\n`;
         msg += `Valor: ${A.pesos(valorTotal())}\n`;
-        if (notas) msg += `Comentarios: ${notas}\n`;
+        msg += `Ubicación: ${ubicacion}\n`;
+        if (comentario) msg += `Comentarios: ${comentario}\n`;
         let linkNovia = null;
         if (r.token) {
           linkNovia = new URL(`novia.html?t=${r.token}`, location.href).href;
