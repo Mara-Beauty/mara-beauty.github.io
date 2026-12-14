@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agenda tu maquillaje</title>
-  <link rel="stylesheet" href="styles.css?v=1797216683">
+  <link rel="stylesheet" href="styles.css?v=1797216967">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono.png">
 </head>
@@ -26,6 +26,7 @@
           <label for="f-personas">¿Cuántas personas?</label>
           <select id="f-personas"></select>
           <p class="nota" id="grupo-total"></p>
+          <button type="button" class="btn" id="btn-grupo">Elegir día y hora</button>
         </div>
         <button type="button" class="servicio" data-s="clase"><strong>Clase de automaquillaje</strong><span>Aprende a maquillarte tú misma · 2 h 40 min</span><em class="precio">$150.000 · incluye asesoría de skin care, colorimetría e imagen, maquillaje y material de apoyo</em></button>
         <button type="button" class="servicio" data-s="novia"><strong>Novia</strong><span>Día del matrimonio · 1 h 20 min · la prueba se coordina por WhatsApp</span><em class="precio">$240.000 · incluye prueba y día del matrimonio</em><small class="extra">Pestañas postizas incluidas, a petición</small></button>
@@ -82,9 +83,9 @@
     </section>
   </main>
 
-  <script src="config.js?v=1797216683"></script>
-  <script src="common.js?v=1797216683"></script>
-  <script src="fondo.js?v=1797216683"></script>
+  <script src="config.js?v=1797216967"></script>
+  <script src="common.js?v=1797216967"></script>
+  <script src="fondo.js?v=1797216967"></script>
   <script>
   (function () {
     const A = window.Agenda, C = A.C;
@@ -168,7 +169,13 @@
       document.querySelectorAll(".servicio").forEach((x) => x.classList.toggle("sel", x === b));
       st.servicio = b.dataset.s; st.boda = null; st.prueba = null;
       $("grupo-wrap").classList.toggle("oculto", st.servicio !== "grupal");
-      if (st.servicio === "grupal") actualizarGrupo();
+      if (st.servicio === "grupal") {
+        // Primero se elige la cantidad de personas; el calendario se abre con el botón
+        actualizarGrupo();
+        $("c-fecha").classList.add("oculto"); $("c-datos").classList.add("oculto");
+        $("grupo-wrap").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       mostrarFase(st.servicio === "novia" ? "boda" : "social");
     }));
 
@@ -191,7 +198,11 @@
       const n = personas();
       $("grupo-total").textContent = `Total: ${A.pesos(n * C.precios.grupalPorPersona)} · Duración: ${duracionTexto(n * C.duraciones.social)}`;
     }
-    $("f-personas").addEventListener("change", () => { actualizarGrupo(); mostrarFase("social"); });
+    $("f-personas").addEventListener("change", () => {
+      actualizarGrupo();
+      if (!$("c-fecha").classList.contains("oculto")) { st.dia = null; st.hora = null; pintar(); }
+    });
+    $("btn-grupo").addEventListener("click", () => mostrarFase("social"));
     function valorTotal() {
       if (st.servicio === "novia") return C.precios.novia;
       if (st.servicio === "grupal") return personas() * C.precios.grupalPorPersona;
