@@ -8,16 +8,26 @@
   const W = 400, H = 900;
   if (n === 1) {
     // Pinceladas de brocha que se pintan y se desvanecen
-    const trazos = [
-      { d: "M-30 150 Q 200 128, 430 92", c: "#e8b9ad", w: 40, t: 0 },
-      { d: "M-30 420 Q 200 404, 430 372", c: "#d9a3a0", w: 30, t: 2.5 },
-      { d: "M-30 660 Q 200 640, 430 612", c: "#f0cfc2", w: 46, t: 5 },
-      { d: "M-30 850 Q 200 834, 430 806", c: "#c98b8b", w: 22, t: 7.5 }
-    ];
+    const colores = ["#e8b9ad", "#d9a3a0", "#f0cfc2", "#c98b8b", "#e6c2a8", "#dba79b"];
+    const trazos = [];
+    const N = 11;
+    for (let i = 0; i < N; i++) {
+      const y = 40 + i * (H - 60) / N + (Math.random() * 30 - 15);
+      const inclina = 25 + Math.random() * 45;
+      const curva = Math.random() * 16 - 8;
+      const x0 = -40 + Math.random() * 60, x1 = 360 + Math.random() * 80;
+      trazos.push({
+        d: `M${x0} ${y + inclina / 2} Q 200 ${y + curva}, ${x1} ${y - inclina / 2}`,
+        c: colores[i % colores.length],
+        w: [8, 14, 22, 30, 42, 54][Math.floor(Math.random() * 6)],
+        t: (i * 0.55 + Math.random() * 0.4).toFixed(2),
+        dur: (5 + Math.random() * 2).toFixed(2)
+      });
+    }
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>
       <filter id="cerdas"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="1" result="r"/>
       <feDisplacementMap in="SourceGraphic" in2="r" scale="4"/></filter></defs>
-      ${trazos.map((t) => `<path d="${t.d}" stroke="${t.c}" stroke-width="${t.w}" stroke-linecap="round" fill="none" filter="url(#cerdas)" pathLength="1" style="animation-delay:${t.t}s"/>`).join("")}
+      ${trazos.map((t) => `<path d="${t.d}" stroke="${t.c}" stroke-width="${t.w}" stroke-linecap="round" fill="none" filter="url(#cerdas)" pathLength="1" style="animation-delay:${t.t}s;animation-duration:${t.dur}s"/>`).join("")}
     </svg>`;
   } else if (n === 2) {
     // Polvo iluminador / brillos que flotan
