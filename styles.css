@@ -127,3 +127,35 @@ header.top p + p { animation-delay: .5s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Fondo animado ---------- */
+#fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+header.top, main { position: relative; z-index: 1; }
+#fondo svg { width: 100%; height: 100%; }
+.fondo-1 path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: pincelada 10s ease-in-out infinite; }
+@keyframes pincelada {
+  0% { stroke-dashoffset: 1; opacity: .0; }
+  5% { opacity: .55; }
+  25% { stroke-dashoffset: 0; opacity: .55; }
+  60% { stroke-dashoffset: 0; opacity: .45; }
+  85%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.fondo-2 i { position: absolute; bottom: -10px; border-radius: 50%; opacity: 0; box-shadow: 0 0 10px 3px rgba(240, 200, 150, .8); animation: polvo linear infinite; }
+@keyframes polvo {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  10% { opacity: .9; }
+  50% { transform: translate(18px, -50vh) scale(1); opacity: .7; }
+  90% { opacity: .5; }
+  100% { transform: translate(-12px, -105vh) scale(.5); opacity: 0; }
+}
+.fondo-3 b { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .5; animation: mancha 18s ease-in-out infinite alternate; }
+.fondo-3 .m1 { width: 300px; height: 260px; background: #f0c3b8; top: -60px; left: -80px; }
+.fondo-3 .m2 { width: 260px; height: 300px; background: #d99a9a; top: 35%; right: -110px; animation-duration: 22s; animation-delay: -6s; }
+.fondo-3 .m3 { width: 320px; height: 240px; background: #f3d9c9; bottom: -80px; left: -60px; animation-duration: 20s; animation-delay: -12s; }
+.fondo-3 .m4 { width: 180px; height: 180px; background: #e6b980; top: 55%; left: 30%; opacity: .25; animation-duration: 25s; }
+@keyframes mancha {
+  0% { transform: translate(0, 0) scale(1) rotate(0); border-radius: 50% 45% 55% 50%; }
+  50% { transform: translate(40px, 30px) scale(1.15) rotate(20deg); border-radius: 40% 60% 45% 55%; }
+  100% { transform: translate(-30px, 60px) scale(.95) rotate(-10deg); border-radius: 55% 45% 60% 40%; }
+}
+#fondo ~ main .card, #fondo ~ * .card { background: rgba(255, 255, 255, .86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
