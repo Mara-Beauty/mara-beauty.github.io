@@ -9,14 +9,14 @@
   if (n === 1) {
     // Pinceladas de brocha que se pintan y se desvanecen
     const trazos = [
-      { d: "M-20 120 C 80 60, 180 170, 300 100 S 430 90, 440 130", c: "#e8b9ad", w: 46, t: 0 },
-      { d: "M-30 380 C 90 330, 160 450, 280 390 S 400 360, 450 410", c: "#d9a3a0", w: 34, t: 2.5 },
-      { d: "M-10 640 C 100 600, 200 700, 310 640 S 420 620, 440 660", c: "#f0cfc2", w: 52, t: 5 },
-      { d: "M-20 820 C 70 780, 190 860, 290 810 S 410 800, 450 830", c: "#c98b8b", w: 26, t: 7.5 }
+      { d: "M-30 150 Q 200 128, 430 92", c: "#e8b9ad", w: 40, t: 0 },
+      { d: "M-30 420 Q 200 404, 430 372", c: "#d9a3a0", w: 30, t: 2.5 },
+      { d: "M-30 660 Q 200 640, 430 612", c: "#f0cfc2", w: 46, t: 5 },
+      { d: "M-30 850 Q 200 834, 430 806", c: "#c98b8b", w: 22, t: 7.5 }
     ];
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>
-      <filter id="cerdas"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.08" numOctaves="2" result="r"/>
-      <feDisplacementMap in="SourceGraphic" in2="r" scale="9"/></filter></defs>
+      <filter id="cerdas"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="1" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="4"/></filter></defs>
       ${trazos.map((t) => `<path d="${t.d}" stroke="${t.c}" stroke-width="${t.w}" stroke-linecap="round" fill="none" filter="url(#cerdas)" pathLength="1" style="animation-delay:${t.t}s"/>`).join("")}
     </svg>`;
   } else if (n === 2) {

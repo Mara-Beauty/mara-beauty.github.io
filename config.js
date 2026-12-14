@@ -12,6 +12,7 @@ window.AGENDA_CONFIG = {
   abonoPorPersona: 20000,
   precios: { clase: 150000, social: 80000, grupalPorPersona: 70000, novia: 240000, pestanas: 10000 },
   minGrupo: 2, maxGrupo: 10,
+  fondo: 1,                           // fondo animado: 0 = ninguno, 1 = pinceladas, 2 = brillos, 3 = manchas
   datosTransferencia: [
     "Francisca Belén Gajardo Airola",
     "RUT: 18.719.714-7",
